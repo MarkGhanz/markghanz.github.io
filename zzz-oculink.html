@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenless Zone Zero on a Frankenstein OCuLink Linux Setup — MarkGhanz</title>
+  <meta name="description" content="Preliminary field notes on running Zenless Zone Zero on a ThinkBook 14 G6+ IMH with an OCuLink Gigabyte RX 9070 XT Gaming OC looping back to the internal 3072x1920@120Hz display under Arch Linux.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="reading-progress" class="progress-bar" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          </svg>
+        </span>
+        <span>MarkGhanz</span>
+      </a>
+
+      <nav class="article-switcher" aria-label="Switch write-up">
+        <a href="index.html">KP70B Linux HID</a>
+        <a href="zzz-oculink.html" class="current" aria-current="page">ZZZ OCuLink Rig</a>
+      </nav>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#hardware">Hardware</a>
+        <a href="#system">System &amp; TLP</a>
+        <a href="#workload">In-Game</a>
+        <a href="#observations">Observations</a>
+        <a href="#why-linux">Why Not Windows</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme" title="Toggle light/dark theme">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/MarkGhanz/markghanz.github.io" target="_blank" rel="noopener noreferrer" aria-label="View repository on GitHub" title="View on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Preliminary Field Notes &middot; In-Definite Findings</span>
+      </div>
+
+      <h1>Playing Zenless Zone Zero on a Frankenstein OCuLink Setup</h1>
+
+      <p class="hero-lead">
+        Informal, real-world observations from running Zenless Zone Zero on a ThinkBook 14 G6+ IMH paired with a desktop Gigabyte RX 9070 XT Gaming OC over OCuLink — rendered back onto the laptop’s internal 3072&times;1920@120Hz display under Arch Linux.
+      </p>
+
+      <div class="meta-strip">
+        <span class="meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Arch Linux &middot; Kernel 7.3.9-1-cachyos
+        </span>
+        <span class="meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+          Mesa 26.3.2 &middot; FSR4 FG (Quality)
+        </span>
+        <span class="meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          Hyprland 0.57.2 &amp; Niri v26.04
+        </span>
+      </div>
+
+      <!-- Key Findings Bento -->
+      <div class="stats-grid" aria-label="Headline observations">
+        <div class="stat-card">
+          <div class="stat-label">Wine Wayland vs XWayland</div>
+          <div class="stat-value emerald">110–120 fps</div>
+          <div class="stat-sub">vs ~80 fps on XWayland in Booastrum District</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">FPS Cap Target</div>
+          <div class="stat-value accent">115 fps</div>
+          <div class="stat-sub">5 below 120 Hz via <code>VKD3D_FRAME_RATE</code> aids 1% lows</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Dust Clean + TF-7 Repaste</div>
+          <div class="stat-value amber">~150% higher</div>
+          <div class="stat-sub">Rough 1% low uplift in heavy multi-enemy combat</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Windows Baseline</div>
+          <div class="stat-value" style="color: var(--rose);">Won’t Launch</div>
+          <div class="stat-sub">Heavy 3D titles hang at startup on Windows</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Layout -->
+    <div class="content-layout">
+      <!-- Sticky Sidebar -->
+      <aside class="sidebar" aria-label="Article navigation and quick specs">
+        <nav class="toc-box" aria-label="Table of contents">
+          <h2 class="toc-title">On this page</h2>
+          <ul class="toc-list">
+            <li><a href="#hardware" class="active">1. Hardware &amp; Loopback</a></li>
+            <li><a href="#system">2. System, Compositors &amp; TLP</a></li>
+            <li><a href="#workload">3. In-Game Settings &amp; Test Runs</a></li>
+            <li><a href="#observations">4. Performance Observations</a></li>
+            <li><a href="#why-linux">5. Why Not Windows?</a></li>
+          </ul>
+        </nav>
+
+        <div class="quick-ids">
+          <h2 class="toc-title">Key Env &amp; Config</h2>
+          <div class="id-row">
+            <span class="id-row-label">Frame Cap</span>
+            <button class="copy-chip" type="button" data-copy="VKD3D_FRAME_RATE=115" title="Click to copy">VKD3D=115</button>
+          </div>
+          <div class="id-row">
+            <span class="id-row-label">TLP Profile</span>
+            <button class="copy-chip" type="button" data-copy="PRF" title="Click to copy">PRF Mode</button>
+          </div>
+          <div class="id-row">
+            <span class="id-row-label">Display</span>
+            <button class="copy-chip" type="button" data-copy="3072x1920@120Hz" title="Click to copy">3072&times;1920</button>
+          </div>
+          <div class="id-row">
+            <span class="id-row-label">Full TLP</span>
+            <a href="tlp.conf" class="copy-chip" style="text-decoration:none;">tlp.conf</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Article -->
+      <article class="article">
+        <!-- Section 1: Hardware Setup -->
+        <section id="hardware" class="article-section">
+          <div class="section-kicker">Section 01</div>
+          <h2>Hardware &amp; Frankenstein Loopback Setup</h2>
+
+          <p>
+            This rig pairs a compact 14-inch Intel Core Ultra laptop with a full-size desktop AMD Radeon RX 9070 XT over an external OCuLink dock — with <strong>no external monitor attached</strong>. Every frame rendered by the RX 9070 XT loops back across the OCuLink connection to drive the ThinkBook’s internal 3072&times;1920@120Hz panel.
+          </p>
+
+          <!-- Real Setup Photo -->
+          <figure class="photo-card terminal-figure" style="background: var(--bg-card); border-color: var(--border-strong);">
+            <div class="terminal-chrome">
+              <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="terminal-title">frankenstein-setup.jpg — ThinkBook 14 G6+ IMH + OCuLink RX 9070 XT</span>
+              <span class="terminal-zoom-hint">Click to zoom</span>
+            </div>
+            <button class="terminal-img-btn" type="button" aria-label="Enlarge Frankenstein OCuLink setup photo">
+              <img src="assets/images/frankenstein-setup.jpg" alt="ThinkBook 14 G6+ IMH connected via OCuLink to a Gigabyte RX 9070 XT Gaming OC in a Minisforum dock on a desk">
+            </button>
+            <figcaption class="terminal-caption">
+              The live desk setup: ThinkBook 14 G6+ IMH driving its internal 3K 120Hz display, tethered via OCuLink to a Gigabyte RX 9070 XT Gaming OC mounted on a Minisforum dock.
+            </figcaption>
+          </figure>
+
+          <!-- SVG 1: OCuLink Internal-Display Loopback Architecture -->
+          <div class="diagram-card">
+            <div class="diagram-head">
+              <span class="diagram-title">OCuLink eGPU Loopback Signal Path</span>
+              <span class="diagram-sub">No external monitor &middot; Internal 3072&times;1920@120Hz scanout</span>
+            </div>
+            <div class="diagram-body">
+              <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing ThinkBook 14 G6+ IMH connected bidirectionally via OCuLink to Gigabyte RX 9070 XT Gaming OC, looping rendered frames back to the internal 3072x1920 120Hz display">
+                <defs>
+                  <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                  </marker>
+                  <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/>
+                  </marker>
+                </defs>
+
+                <!-- Left Box: Laptop Host -->
+                <rect x="14" y="18" width="300" height="224" rx="14" fill="var(--bg-code)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                <text x="34" y="46" fill="var(--accent)" font-family="var(--font-mono)" font-size="11" font-weight="700" letter-spacing="0.08em">HOST LAPTOP</text>
+                <text x="34" y="68" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="15" font-weight="700">ThinkBook 14 G6+ IMH</text>
+
+                <!-- CPU Block -->
+                <rect x="32" y="84" width="264" height="58" rx="8" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="46" y="106" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="12.5" font-weight="600">Core Ultra 9 185H</text>
+                <text x="46" y="126" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">70W max &middot; ~65W thermal wall &middot; TF-7</text>
+
+                <!-- Internal Display Block -->
+                <rect x="32" y="156" width="264" height="68" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.2" stroke-opacity="0.5"/>
+                <text x="46" y="178" fill="var(--emerald)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">INTERNAL DISPLAY (LOOPBACK)</text>
+                <text x="46" y="198" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="700">3072 &times; 1920 @ 120 Hz</text>
+                <text x="46" y="214" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">SK Hynix P41 1TB (XFS, no LVM/LUKS)</text>
+
+                <!-- Center OCuLink Bridge -->
+                <rect x="346" y="64" width="128" height="132" rx="12" fill="var(--accent-soft)" stroke="var(--accent-border)" stroke-width="1.2" stroke-dasharray="5 4"/>
+                <text x="410" y="92" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="12" font-weight="700">OCuLink</text>
+                <text x="410" y="109" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Direct PCIe Bus</text>
+
+                <!-- Forward Arrow: Commands -->
+                <line x1="316" y1="128" x2="500" y2="128" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-accent)"/>
+                <text x="410" y="121" text-anchor="middle" fill="var(--text-heading)" font-family="var(--font-mono)" font-size="9.5">Draw calls &amp; assets</text>
+
+                <!-- Return Arrow: Loopback Frames -->
+                <line x1="504" y1="168" x2="320" y2="168" stroke="var(--emerald)" stroke-width="2.2" marker-end="url(#arrow-emerald)"/>
+                <text x="410" y="185" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="9.5">Rendered frames back</text>
+
+                <!-- Right Box: External dGPU -->
+                <rect x="506" y="18" width="300" height="224" rx="14" fill="var(--bg-code)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                <text x="526" y="46" fill="var(--amber)" font-family="var(--font-mono)" font-size="11" font-weight="700" letter-spacing="0.08em">EXTERNAL dGPU DOCK</text>
+                <text x="526" y="68" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="15" font-weight="700">Gigabyte RX 9070 XT</text>
+
+                <!-- GPU Details -->
+                <rect x="524" y="84" width="264" height="62" rx="8" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="538" y="106" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="12.5" font-weight="600">Gaming OC &middot; Mesa 26.3.2</text>
+                <text x="538" y="127" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">FSR4 Frame Gen (Quality Preset)</text>
+
+                <!-- No external monitor pill -->
+                <rect x="524" y="160" width="264" height="64" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2" stroke-opacity="0.45"/>
+                <text x="538" y="182" fill="var(--amber)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">DISPLAY OUTPUTS UNUSED</text>
+                <text x="538" y="201" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="12">No external monitor connected</text>
+                <text x="538" y="216" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Shared PCIe bandwidth with scanout</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-card">
+              <div class="spec-key">Laptop &amp; CPU</div>
+              <div class="spec-val">ThinkBook 14 G6+ IMH &middot; Core Ultra 9 185H</div>
+              <div class="spec-detail">70W sustained max; ~65W sustained at the temperature wall. Repasted with Thermalright TF-7.</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-key">External GPU</div>
+              <div class="spec-val">Gigabyte RX 9070 XT Gaming OC</div>
+              <div class="spec-detail">Connected via OCuLink dock; no external display attached (rendered back to internal screen).</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-key">Internal Display</div>
+              <div class="spec-val">3072 &times; 1920 @ 120 Hz</div>
+              <div class="spec-detail">High-DPI 16:10 panel used as the sole gaming display.</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-key">Storage &amp; Filesystem</div>
+              <div class="spec-val">SK Hynix P41 1TB (~40 TBW)</div>
+              <div class="spec-detail">Root partition formatted in XFS, with no LVM and no disk encryption overhead.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: System Setup & TLP -->
+        <section id="system" class="article-section">
+          <div class="section-kicker">Section 02</div>
+          <h2>System Stack, Compositors &amp; TLP</h2>
+
+          <p>
+            The software stack runs bleeding-edge Arch Linux with the CachyOS kernel and Mesa 26.3.2, tested across two Wayland compositors to compare presentation modes and frame pacing.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Configuration</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Distribution</strong></td>
+                  <td>Arch Linux</td>
+                </tr>
+                <tr>
+                  <td><strong>Kernel</strong></td>
+                  <td><code>7.3.9-1-cachyos</code></td>
+                </tr>
+                <tr>
+                  <td><strong>GPU Drivers</strong></td>
+                  <td><code>Mesa 26.3.2</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Compositors Tested</strong></td>
+                  <td><code>Hyprland 0.57.2</code> and <code>Niri v26.04-364-g87b89442</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Power Management</strong></td>
+                  <td>TLP 1.11.0 in <code>PRF</code> (performance) mode — see <a href="tlp.conf"><code>tlp.conf</code></a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Active TLP Settings (PRF Mode)</h3>
+          <p>
+            Only the relevant performance-profile overrides and battery thresholds are active in <a href="tlp.conf"><code>tlp.conf</code></a>; all other parameters remain at TLP 1.11.0 defaults:
+          </p>
+
+          <div class="code-block">
+            <div class="code-block-head">
+              <span>/etc/tlp.conf (active PRF-mode parameters)</span>
+              <a href="tlp.conf">View full tlp.conf &rarr;</a>
+            </div>
+            <pre><code>CPU_DRIVER_OPMODE_ON_PRF=active
+CPU_SCALING_GOVERNOR_ON_PRF=powersave
+CPU_ENERGY_PERF_POLICY_ON_PRF=performance
+CPU_BOOST_ON_PRF=1
+CPU_HWP_DYN_BOOST_ON_PRF=1
+PLATFORM_PROFILE_ON_PRF="performance"
+DISK_DEVICES="nvme0n1"
+START_CHARGE_THRESH_BAT1=75
+STOP_CHARGE_THRESH_BAT1=80</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 3: In-Game Settings & Workload -->
+        <section id="workload" class="article-section">
+          <div class="section-kicker">Section 03</div>
+          <h2>In-Game Settings &amp; Test Workloads</h2>
+
+          <p>
+            All observations below were collected during repeatable exploration and high-density combat runs rather than synthetic menus.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Graphics Preset</div>
+                <div class="feature-note">High Settings; all other visual toggles left unchanged.</div>
+              </div>
+              <span class="badge badge-accent">High</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Upscaling &amp; Frame Gen</div>
+                <div class="feature-note">FSR4 Frame Generation enabled on the Quality preset.</div>
+              </div>
+              <span class="badge badge-emerald">FSR4 FG</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">In-Game FPS Limit</div>
+                <div class="feature-note">Set to 60 in-game (generating up to ~120 fps with FSR4 FG).</div>
+              </div>
+              <span class="badge badge-accent">60 Base</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">VSync</div>
+                <div class="feature-note">Disabled in-game; external cap applied via <code>VKD3D_FRAME_RATE</code>.</div>
+              </div>
+              <span class="badge badge-amber">Disabled</span>
+            </div>
+          </div>
+
+          <h3>Test Scenarios &amp; Squad</h3>
+          <p>
+            Two primary workloads were used: a <strong>map run in Booastrum District, Roscaelifer</strong>, and combat runs in <strong>Operation Bagel, Darkwater Research Center (High-Risk)</strong>.
+          </p>
+
+          <div class="pill-row" aria-label="Team composition used">
+            <span class="pill pill-warn">Sunbringer (heavy CPU spikes on Ult #1)</span>
+            <span class="pill">Soldier Zero Anby</span>
+            <span class="pill">Robin</span>
+          </div>
+        </section>
+
+        <!-- Section 4: Observations -->
+        <section id="observations" class="article-section">
+          <div class="section-kicker">Section 04</div>
+          <h2>Performance Observations</h2>
+
+          <h3>1. Wine Wayland vs. XWayland &amp; Presentation Modes</h3>
+          <p>
+            Running on the native <strong>Wine Wayland driver</strong> yields dramatically higher performance than XWayland: roughly <strong>110–120 fps</strong> compared to <strong>~80 fps</strong> in Booastrum District.
+          </p>
+          <p>
+            As observed via MangoHud, disabling VSync in-game changes the active Vulkan presentation mode and improves framerate:
+          </p>
+
+          <!-- SVG 2: Wayland vs XWayland Presentation & Framerate Diagram -->
+          <div class="diagram-card">
+            <div class="diagram-head">
+              <span class="diagram-title">Display Backend, Presentation Mode &amp; Framerate (MangoHud)</span>
+              <span class="diagram-sub">Booastrum District &middot; In-game VSync Disabled</span>
+            </div>
+            <div class="diagram-body">
+              <svg viewBox="0 0 820 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Wine Wayland on Hyprland Immediate mode, Wine Wayland on Niri Mailbox mode, and XWayland FIFO mode framerates">
+                <!-- Row 1: Hyprland + Wine Wayland -->
+                <rect x="12" y="14" width="796" height="70" rx="10" fill="var(--bg-code)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="30" y="41" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13.5" font-weight="700">Wine Wayland &middot; Hyprland 0.57.2</text>
+                <rect x="30" y="50" width="96" height="22" rx="11" fill="var(--emerald-soft)"/>
+                <text x="78" y="65" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">Immediate</text>
+                <text x="138" y="65" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">VSync Off &middot; Uncapped &gt;120Hz (cap to 115)</text>
+
+                <!-- Bar 1 -->
+                <rect x="440" y="34" width="250" height="16" rx="8" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1"/>
+                <rect x="440" y="34" width="240" height="16" rx="8" fill="var(--emerald)"/>
+                <text x="706" y="47" fill="var(--emerald)" font-family="var(--font-mono)" font-size="13" font-weight="700">110–120 fps</text>
+
+                <!-- Row 2: Niri + Wine Wayland -->
+                <rect x="12" y="98" width="796" height="70" rx="10" fill="var(--bg-code)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="30" y="125" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13.5" font-weight="700">Wine Wayland &middot; Niri v26.04</text>
+                <rect x="30" y="134" width="84" height="22" rx="11" fill="var(--accent-soft)"/>
+                <text x="72" y="149" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">Mailbox</text>
+                <text x="126" y="149" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">VSync Off &middot; Latest-frame swap</text>
+
+                <!-- Bar 2 -->
+                <rect x="440" y="118" width="250" height="16" rx="8" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1"/>
+                <rect x="440" y="118" width="238" height="16" rx="8" fill="var(--accent)"/>
+                <text x="706" y="131" fill="var(--accent)" font-family="var(--font-mono)" font-size="13" font-weight="700">110–120 fps</text>
+
+                <!-- Row 3: XWayland -->
+                <rect x="12" y="182" width="796" height="76" rx="10" fill="var(--bg-code)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="30" y="209" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13.5" font-weight="700">XWayland &middot; Hyprland &amp; Niri</text>
+                <rect x="30" y="218" width="60" height="22" rx="11" fill="var(--amber-soft)"/>
+                <text x="60" y="233" text-anchor="middle" fill="var(--amber)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">FIFO</text>
+                <text x="102" y="233" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">FIFO hurts FPS less on Niri than Hyprland</text>
+
+                <!-- Bar 3 -->
+                <rect x="440" y="202" width="250" height="16" rx="8" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1"/>
+                <rect x="440" y="202" width="165" height="16" rx="8" fill="var(--amber)"/>
+                <text x="706" y="215" fill="var(--amber)" font-family="var(--font-mono)" font-size="13" font-weight="700">~80 fps</text>
+              </svg>
+            </div>
+          </div>
+
+          <p>
+            On Hyprland, the presentation mode is <code>Immediate</code>; on Niri, it is <code>Mailbox</code>. Under XWayland, both compositors fall back to <code>FIFO</code>. Interestingly, <code>FIFO</code> does not appear to pull FPS down as harshly on Niri as it does on Hyprland — though disabling VSync and running native Wine Wayland still delivers the clearest uplift.
+          </p>
+
+          <h3>2. Frame-Rate Limiting Below 120 Hz</h3>
+          <p>
+            Because framerate can overshoot the 120 Hz internal display, capping FPS to <strong>5 below refresh rate (115 fps)</strong> via <code>VKD3D_FRAME_RATE</code> helps smooth out 1% lows slightly.
+          </p>
+
+          <h3>3. CPU Spikes During Combat (Sunbringer Ult #1)</h3>
+          <p>
+            In Operation Bagel (Darkwater Research Center, High-Risk), <strong>Sunbringer</strong> triggers severe CPU spikes when fighting multiple enemies in a compact area — especially during <strong>Ult #1</strong>. Notably, Sunbringer has two Ults, and the larger <strong>Ult #2</strong> is actually lighter on the CPU. Most, if not all, of the major 1% low drops are attributable to those Ult #1 encounters.
+          </p>
+
+          <h3>4. Dust Cleaning &amp; Thermalright TF-7 Repaste Impact</h3>
+          <p>
+            Prior to cleaning dust from the cooling assembly and repasting the Core Ultra 9 185H with <strong>Thermalright TF-7</strong>, performance under the exact same conditions was dramatically worse — resulting in roughly a <strong>~150% higher 1% low</strong> afterward, especially during Sunbringer fighting multiple large enemies.
+          </p>
+
+          <!-- SVG 3: Thermal Maintenance vs Software Tweaks -->
+          <div class="diagram-card">
+            <div class="diagram-head">
+              <span class="diagram-title">What Actually Moved the Needle on 1% Lows</span>
+              <span class="diagram-sub">Thermal headroom vs. software micro-tweaks</span>
+            </div>
+            <div class="diagram-body">
+              <svg viewBox="0 0 820 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram comparing high impact of dust cleaning and Thermalright TF-7 repaste plus Wine Wayland and VKD3D_FRAME_RATE against negligible impact of taskset and extra software tweaks">
+                <!-- High Impact Column -->
+                <rect x="12" y="12" width="468" height="166" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.2" stroke-opacity="0.45"/>
+                <text x="32" y="38" fill="var(--emerald)" font-family="var(--font-mono)" font-size="11" font-weight="700" letter-spacing="0.06em">REAL, MEASURABLE GAINS</text>
+
+                <text x="32" y="68" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="700">1. Dust Clean + Thermalright TF-7 Repaste</text>
+                <text x="32" y="86" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11">~150% higher 1% low &middot; holds ~65W at temp wall (70W max)</text>
+
+                <text x="32" y="116" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="700">2. Wine Wayland Driver + VSync Off</text>
+                <text x="32" y="134" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11">110–120 fps (Immediate/Mailbox) vs ~80 fps (XWayland FIFO)</text>
+
+                <text x="32" y="162" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="700">3. VKD3D_FRAME_RATE=115</text>
+                <text x="224" y="162" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11">Modest 1% low smoothing below 120Hz</text>
+
+                <!-- Low / No Impact Column -->
+                <rect x="498" y="12" width="310" height="166" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.2" stroke-opacity="0.45"/>
+                <text x="518" y="38" fill="var(--rose)" font-family="var(--font-mono)" font-size="11" font-weight="700" letter-spacing="0.06em">PRACTICALLY USELESS</text>
+
+                <text x="518" y="70" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="600">&times; taskset CPU core pinning</text>
+                <text x="518" y="98" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="600">&times; Extra perf-mode toggles</text>
+                <text x="518" y="126" fill="var(--text-heading)" font-family="var(--font-sans)" font-size="13" font-weight="600">&times; Manual throttling workarounds</text>
+                <text x="518" y="156" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">Skip software gimmicks beyond the above.</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Skip the Software Gimmicks</div>
+            <p>
+              Forget about <code>taskset</code> binding to specific CPU cores, extra performance modes, manual throttling tweaks, or other software gimmicks beyond the Wayland driver, presentation mode, <code>VKD3D_FRAME_RATE</code> cap, and actual cooling maintenance — in testing here, they were practically useless.
+            </p>
+          </div>
+        </section>
+
+        <!-- Section 5: Why Not Windows -->
+        <section id="why-linux" class="article-section">
+          <div class="section-kicker">Section 05</div>
+          <h2>Why Not Windows?</h2>
+
+          <div class="callout callout-rose">
+            <div class="callout-title">Complete Launch Failure on Windows</div>
+            <p>
+              On Windows, Zenless Zone Zero — along with any other heavy 3D game — simply cannot launch on this OCuLink internal-display setup. Games hang at the opening screen: either force-quitting leaves Task Manager itself frozen, or the window locks up completely with no ability to switch to other apps.
+            </p>
+          </div>
+
+          <p>
+            That makes it genuinely surprising that this Frankenstein loopback setup not only launches on Arch Linux, but sustains 110–120 fps at 3072&times;1920 with FSR4 Frame Generation on the internal display.
+          </p>
+
+          <div class="cta-card">
+            <div>
+              <h3>Explore the Other Hardware Write-Up</h3>
+              <p>
+                Read the Linux HID and polling-rate teardown of the Beitong Kunpeng 70 (BTP-KP70B), or open an issue on GitHub to share OCuLink / Wayland comparisons.
+              </p>
+            </div>
+            <a class="btn-primary" href="index.html">
+              Read KP70B Linux Analysis
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>MarkGhanz &middot; Zenless Zone Zero on OCuLink (Preliminary Notes)</span>
+      <div class="footer-links">
+        <a href="index.html">KP70B Write-Up</a>
+        <a href="tlp.conf">tlp.conf</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lightbox-title">Preview</span>
+        <button id="lightbox-close" class="lightbox-close" type="button">Close (Esc)</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
