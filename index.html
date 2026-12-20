@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beitong Kunpeng 70 (BTP-KP70B) on Linux — MarkGhanz</title>
+  <meta name="description" content="Hardware analysis of the Beitong (Betop) Kunpeng 70 (BTP-KP70B) on Linux: A/B variants, hid-nintendo Switch Pro Controller enumeration, and 71 Hz / 200 Hz polling-rate measurements.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="reading-progress" class="progress-bar" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          </svg>
+        </span>
+        <span>MarkGhanz</span>
+        <span class="brand-tag">71Hz Endowed</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#ab-variants">A/B Variants</a>
+        <a href="#hid-linux">Linux HID</a>
+        <a href="#suspicion">Analysis</a>
+        <a href="#polling">Polling Data</a>
+        <a href="#conclusion">Conclusion</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme" title="Toggle light/dark theme">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/MarkGhanz/markghanz.github.io" target="_blank" rel="noopener noreferrer" aria-label="View repository on GitHub" title="View on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Hardware Write-Up &middot; Linux HID &amp; Polling Analysis</span>
+      </div>
+
+      <h1>The Beitong (Betop) Kunpeng 70 (BTP-KP70B) on Linux</h1>
+
+      <p class="hero-lead">
+        A technical breakdown of two undocumented findings on the Beitong Kunpeng 70: its regional A/B hardware split, and its unusually functional — yet curiously throttled — plug-and-play Nintendo Switch Pro Controller behavior under Linux.
+      </p>
+
+      <div class="meta-strip">
+        <span class="meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Arch Linux 6.18.0 &amp; NixOS 6.18.2
+        </span>
+        <span class="meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+          Firmware 1.0.3 &rarr; 1.0.4 (B Variant)
+        </span>
+        <span class="meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Measured with gamepadla 1.3.1.4 &amp; evtest
+        </span>
+      </div>
+
+      <!-- Key Findings At-a-Glance -->
+      <div class="stats-grid" aria-label="Key findings summary">
+        <div class="stat-card">
+          <div class="stat-label">Wireless Polling</div>
+          <div class="stat-value amber">71.06 Hz</div>
+          <div class="stat-sub">~14.07 ms avg interval via 2.4 GHz dongle on Linux</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Wired Polling</div>
+          <div class="stat-value accent">199.96 Hz</div>
+          <div class="stat-sub">5.00 ms avg interval with 0.03 ms jitter over USB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Linux HID Driver</div>
+          <div class="stat-value emerald">hid-nintendo</div>
+          <div class="stat-sub">Switch Pro (<code>057e:2009</code>) + instant gyro, no rumble</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hardware Split</div>
+          <div class="stat-value">KP70-A / B</div>
+          <div class="stat-sub">NearLink 2000 Hz vs proprietary 1000 Hz 2.4 GHz</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Layout -->
+    <div class="content-layout">
+      <!-- Sticky Sidebar -->
+      <aside class="sidebar" aria-label="Article navigation and USB reference">
+        <nav class="toc-box" aria-label="Table of contents">
+          <h2 class="toc-title">On this page</h2>
+          <ul class="toc-list">
+            <li><a href="#ab-variants" class="active">1. A/B Hardware Variants</a></li>
+            <li><a href="#hid-linux">2. HID Enumeration on Linux</a></li>
+            <li><a href="#suspicion">3. Engineering Suspicion</a></li>
+            <li><a href="#polling">4. Polling-Rate Measurements</a></li>
+            <li><a href="#conclusion">5. Conclusion &amp; Call for Data</a></li>
+          </ul>
+        </nav>
+
+        <div class="quick-ids">
+          <h2 class="toc-title">USB VID:PID Reference</h2>
+          <div class="id-row">
+            <span class="id-row-label">Unpaired</span>
+            <button class="copy-chip" type="button" data-copy="20bc:5160" title="Click to copy">20bc:5160</button>
+          </div>
+          <div class="id-row">
+            <span class="id-row-label">Connected</span>
+            <button class="copy-chip" type="button" data-copy="20dd:5160" title="Click to copy">20dd:5160</button>
+          </div>
+          <div class="id-row">
+            <span class="id-row-label">HID Bound</span>
+            <button class="copy-chip" type="button" data-copy="057e:2009" title="Click to copy">057e:2009</button>
+          </div>
+          <div class="id-row">
+            <span class="id-row-label">Wired</span>
+            <button class="copy-chip" type="button" data-copy="20bc:515f" title="Click to copy">20bc:515f</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Article -->
+      <article class="article">
+        <!-- Section 1: A/B Difference -->
+        <section id="ab-variants" class="article-section">
+          <div class="section-kicker">Section 01</div>
+          <h2>A/B Hardware Variants</h2>
+
+          <p>
+            Like its younger sibling the KP40, the Kunpeng 70 ships in two distinct hardware variants split by region. The unit listed on minixpc was initially <code>BTP-KP70A</code> (matching JD.com listings) and was later changed to <code>KP70-B</code>; every KP70 found on AliExpress is <code>BTP-KP70B</code>.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Attribute</th>
+                  <th>BTP-KP70A (Domestic / CN)</th>
+                  <th>BTP-KP70B (International)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Wireless Protocol</strong></td>
+                  <td>NearLink</td>
+                  <td>Proprietary 2.4 GHz link</td>
+                </tr>
+                <tr>
+                  <td><strong>Advertised Polling</strong></td>
+                  <td>Up to 2000 Hz</td>
+                  <td>1000 Hz</td>
+                </tr>
+                <tr>
+                  <td><strong>Typical Retailers</strong></td>
+                  <td>JD.com (initially minixpc)</td>
+                  <td>AliExpress, minixpc (updated)</td>
+                </tr>
+                <tr>
+                  <td><strong>Firmware Observed</strong></td>
+                  <td><code>1.1.9</code> (per gamepadla)</td>
+                  <td><code>1.0.3</code> &rarr; <code>1.0.4</code> (official English app)</td>
+                </tr>
+                <tr>
+                  <td><strong>Public Latency Data</strong></td>
+                  <td><span class="badge badge-emerald">Documented on gamepadla</span></td>
+                  <td><span class="badge badge-amber">Undocumented</span></td>
+                </tr>
+                <tr>
+                  <td><strong>AI Features</strong></td>
+                  <td>Present (reported quirky on bilibili)</td>
+                  <td>Omitted</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            The “B” variant’s dongle identifies as a Shenzhen Shanwan device on Linux when connected but not yet claimed by any kernel gamepad driver. All tests were performed on <strong>Arch Linux (kernel 6.18.0)</strong> and <strong>NixOS (<code>nixos-unstable-small</code>, kernel 6.18.2)</strong>, yielding identical results on both systems.
+          </p>
+
+          <p>
+            Because the only KP70 entry on gamepadla is tagged firmware <code>1.1.9</code> — whereas the latest firmware for the “B” variant via Beitong’s official English software is <code>1.0.3</code> (initial test; retested on <code>1.0.4</code>) for both controller and dongle — the public gamepadla numbers come from an imported “A” variant. The real stick and button latency of the “B” variant remains publicly undocumented as of this writing (a hardware-level latency test with a P82 tester was out of scope).
+          </p>
+
+          <p>
+            The dongle exposes USB VID:PID <code>20bc:5160</code> when unpaired and <code>20dd:5160</code> once connected, before transitioning to Switch Pro Controller enumeration (<code>057e:2009</code>). Note that neither variant is claimed to be superior: according to bilibili testers, the “A” variant’s AI features are largely gimmicks with quirks, and per Beitong’s customer service the A/B differences are limited to the wireless transmission and the AI features.
+          </p>
+
+          <div class="figure-grid">
+            <figure class="terminal-figure">
+              <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-title">lsusb — Dongle Connected</span>
+                <span class="terminal-zoom-hint">Click to zoom</span>
+              </div>
+              <button class="terminal-img-btn" type="button" aria-label="Enlarge Dongle Alone lsusb screenshot">
+                <img src="Screenshot_from_2025-12-26_17-06-19.png" alt="lsusb showing ID 20dd:5160 BEITONG KP70B DONGLE">
+              </button>
+              <figcaption class="terminal-caption">
+                <code>20dd:5160 BEITONG KP70B DONGLE</code> exposed on Bus 003 once paired.
+              </figcaption>
+            </figure>
+
+            <figure class="terminal-figure">
+              <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-title">lsusb — Enumeration Transition</span>
+                <span class="terminal-zoom-hint">Click to zoom</span>
+              </div>
+              <button class="terminal-img-btn" type="button" aria-label="Enlarge HID transition lsusb screenshot">
+                <img src="Screenshot_from_2025-12-26_17-07-12.png" alt="lsusb showing 20bc:5160 ShenZhen ShanWan XINPUT DONGLE transitioning to 057e:2009 Nintendo Switch Pro Controller">
+              </button>
+              <figcaption class="terminal-caption">
+                Unpaired <code>20bc:5160</code> (ShanWan XINPUT DONGLE) transitions directly to <code>057e:2009</code> (Nintendo Switch Pro Controller).
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- Section 2: HID Enumeration -->
+        <section id="hid-linux" class="article-section">
+          <div class="section-kicker">Section 02</div>
+          <h2>HID Enumeration under Linux</h2>
+
+          <p>
+            This behavior is, to my knowledge, unique among third-party non-Switch gamepads. Most Chinese gamepads speak XInput via their dongles on Windows and are recognized as Xbox 360 controllers under Linux when functional. Edge cases exist — the ZD Ultimate Legend’s dongle impersonates an Xbox 360 controller, yet its inputs are never recognized. Switch mode is typically reserved for Bluetooth and wired connections to an actual Switch, at roughly 125 Hz or ~250 Hz polling.
+          </p>
+
+          <p>
+            The <code>BTP-KP70B</code> behaves very differently. When connected via its 2.4 GHz dongle, it is quickly bound by <code>hid-nintendo</code> — regardless of whether <code>joycond</code> is active — and enumerates as a <strong>Nintendo Switch Pro Controller</strong>.
+          </p>
+
+          <h3>Feature Compatibility Matrix</h3>
+          <div class="feature-grid">
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Buttons, Sticks &amp; Triggers</div>
+                <div class="feature-note">Tested in Zenless Zone Zero without Steam Input (usual Nintendo A/B swap). Sticks slightly off in Steam UI.</div>
+              </div>
+              <span class="badge badge-emerald">Works</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Gyroscope</div>
+                <div class="feature-note">Instantly recognized in both Steam and an open-source Switch emulator (yuzu fork) with zero controller setup.</div>
+              </div>
+              <span class="badge badge-emerald">Plug &amp; Play</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Stick Centering / Drift</div>
+                <div class="feature-note">Clean resting state with no observable drift when stationary.</div>
+              </div>
+              <span class="badge badge-emerald">No Drift</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Rumble / Haptics</div>
+                <div class="feature-note">The only missing gameplay feature over the wireless dongle under <code>hid-nintendo</code>.</div>
+              </div>
+              <span class="badge badge-rose">Missing</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">Web Gamepad API</div>
+                <div class="feature-note">Hardwaretester’s web page cannot detect it, though native Linux apps and games detect it normally.</div>
+              </div>
+              <span class="badge badge-amber">Not Detected</span>
+            </div>
+            <div class="feature-item">
+              <div>
+                <div class="feature-name">joycond Dependency</div>
+                <div class="feature-note"><code>hid-nintendo</code> binds cleanly whether or not <code>joycond</code> is running.</div>
+              </div>
+              <span class="badge badge-accent">Independent</span>
+            </div>
+          </div>
+
+          <h3>Comparison with Other Third-Party Dongles</h3>
+          <p>
+            For comparison, I have also tested the Flydigi Apex 4, ZD Ultimate Legend, and Bigbigwon Rainbow 3 under Linux. Their dongles are all picked up by <code>xpad</code> and may or may not work as Xbox 360 controllers. Plug-and-play Switch Pro Controller enumeration with working gyro and only rumble missing is something I have not seen from any other third-party non-Switch gamepad.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Controller (Dongle)</th>
+                  <th>Linux Kernel Driver</th>
+                  <th>Enumerated Type</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Beitong BTP-KP70B</strong></td>
+                  <td><code>hid-nintendo</code></td>
+                  <td>Switch Pro Controller</td>
+                  <td><span class="badge badge-emerald">Gyro works · No rumble</span></td>
+                </tr>
+                <tr>
+                  <td>Flydigi Apex 4</td>
+                  <td><code>xpad</code></td>
+                  <td>Xbox 360 Controller</td>
+                  <td>Standard XInput dongle path</td>
+                </tr>
+                <tr>
+                  <td>Bigbigwon Rainbow 3</td>
+                  <td><code>xpad</code></td>
+                  <td>Xbox 360 Controller</td>
+                  <td>Standard XInput dongle path</td>
+                </tr>
+                <tr>
+                  <td>ZD Ultimate Legend</td>
+                  <td><code>xpad</code></td>
+                  <td>Xbox 360 Controller</td>
+                  <td><span class="badge badge-rose">Inputs never recognized</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Suspicion -->
+        <section id="suspicion" class="article-section">
+          <div class="section-kicker">Section 03</div>
+          <h2>Engineering Suspicion</h2>
+
+          <div class="callout callout-amber">
+            <div class="callout-title">An Open Engineering Question</div>
+            <p>
+              If a vendor had done nothing at all for non-Windows systems, the expected outcome would be a finicky Xbox 360 impersonation via the dongle. A fully functional Switch Pro Controller one step away from feature-complete instead suggests deliberate firmware-level design.
+            </p>
+          </div>
+
+          <p>
+            Beitong’s customer support states that the Kunpeng 70 is only supported on Windows, so the rationale behind this automatic Switch Pro Controller fallback under Linux remains unclear. Understanding why the firmware takes this path on non-Windows USB hosts is an open question I would genuinely like to see answered.
+          </p>
+        </section>
+
+        <!-- Section 4: Polling-Rate Measurements -->
+        <section id="polling" class="article-section">
+          <div class="section-kicker">Section 04</div>
+          <h2>Follow-Up: Polling-Rate Measurements</h2>
+
+          <p>
+            Out of curiosity, I measured the dongle’s polling rate after it is claimed by <code>hid-nintendo</code> using gamepadla’s Python polling script (v1.3.1.4) and cross-checked the raw kernel event timestamps with <code>evtest</code>. The wireless result was an unexpected <strong>~71 Hz</strong> (after rounding), corresponding to a <strong>~14 ms</strong> polling interval.
+          </p>
+
+          <!-- Visual Comparison Bar Chart -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title">Polling Rate Comparison (Hz)</span>
+              <span class="chart-sub">Log-free visual scale relative to 1000 Hz spec</span>
+            </div>
+            <div class="bar-list">
+              <div>
+                <div class="bar-row-top">
+                  <span class="bar-label">PS3 DualShock 3 (Reference)</span>
+                  <span class="bar-metric">62.5 Hz &middot; 16.00 ms (1000/16)</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill muted" style="width: 6.25%;"></div></div>
+              </div>
+              <div>
+                <div class="bar-row-top">
+                  <span class="bar-label">KP70-B Wireless Dongle (Linux / hid-nintendo)</span>
+                  <span class="bar-metric">71.06 Hz &middot; 14.07 ms avg</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill amber" style="width: 7.1%;"></div></div>
+              </div>
+              <div>
+                <div class="bar-row-top">
+                  <span class="bar-label">KP70-B Wired USB (Linux)</span>
+                  <span class="bar-metric">199.96 Hz &middot; 5.00 ms avg</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill accent" style="width: 20%;"></div></div>
+              </div>
+              <div>
+                <div class="bar-row-top">
+                  <span class="bar-label">KP70-B Advertised 2.4 GHz Spec (Windows)</span>
+                  <span class="bar-metric">1000 Hz &middot; 1.00 ms</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill emerald" style="width: 100%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            A ~14 ms polling period is hard to justify from standard USB intervals: it could be 8 ms, 4 ms, 2 ms, 1 ms, or multiple packets combined into one 1 ms frame — but ~14 ms matches none of these. By contrast, the PS3 controller polls at 62.5 Hz (exactly 1000/16), which has clear engineering reasoning behind it. Interestingly, the KP70-A’s wireless stick latency on gamepadla is also around 14 ms, hinting that this polling interval may be a deliberate firmware parameter rather than an accident.
+          </p>
+
+          <p>
+            Wired performance on Linux is likewise limited to <strong>200 Hz</strong> (5.00 ms interval), again verified with both gamepadla’s polling script 1.3.1.4 and <code>evtest</code>.
+          </p>
+
+          <!-- Side-by-Side Measurement Breakdown -->
+          <div class="metrics-split">
+            <div class="metric-panel">
+              <div class="metric-panel-head">
+                <span class="metric-panel-title">Wireless Dongle (hid-nintendo)</span>
+                <span class="badge badge-amber">71.06 Hz</span>
+              </div>
+              <div class="metric-kv-list">
+                <div class="metric-kv">
+                  <div class="metric-kv-label">Avg Interval</div>
+                  <div class="metric-kv-val">14.07 ms</div>
+                </div>
+                <div class="metric-kv">
+                  <div class="metric-kv-label">Min / Max</div>
+                  <div class="metric-kv-val">13.95 / 28.19 ms</div>
+                </div>
+                <div class="metric-kv">
+                  <div class="metric-kv-label">Jitter</div>
+                  <div class="metric-kv-val">1.00 ms</div>
+                </div>
+                <div class="metric-kv">
+                  <div class="metric-kv-label">IQR Outliers</div>
+                  <div class="metric-kv-val">62 (3.10%)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="metric-panel">
+              <div class="metric-panel-head">
+                <span class="metric-panel-title">Wired USB (20bc:515f)</span>
+                <span class="badge badge-accent">199.96 Hz</span>
+              </div>
+              <div class="metric-kv-list">
+                <div class="metric-kv">
+                  <div class="metric-kv-label">Avg Interval</div>
+                  <div class="metric-kv-val">5.00 ms</div>
+                </div>
+                <div class="metric-kv">
+                  <div class="metric-kv-label">Min / Max</div>
+                  <div class="metric-kv-val">4.94 / 5.09 ms</div>
+                </div>
+                <div class="metric-kv">
+                  <div class="metric-kv-label">Jitter</div>
+                  <div class="metric-kv-val">0.03 ms</div>
+                </div>
+                <div class="metric-kv">
+                  <div class="metric-kv-label">IQR Outliers</div>
+                  <div class="metric-kv-val">22 (1.10%)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3>Dongle Measurement Evidence (~71 Hz)</h3>
+          <div class="figure-grid">
+            <figure class="terminal-figure">
+              <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-title">gamepadla 1.3.1.4 — Dongle</span>
+                <span class="terminal-zoom-hint">Click to zoom</span>
+              </div>
+              <button class="terminal-img-btn" type="button" aria-label="Enlarge dongle polling rate screenshot">
+                <img src="Screenshot_from_2025-12-26_17-17-48.png" alt="gamepadla polling rate output showing Average 71.06 Hz and 14.07 ms interval">
+              </button>
+              <figcaption class="terminal-caption">
+                Wireless dongle polling: <strong>71.06 Hz</strong> average, 14.07 ms mean interval, 1.00 ms jitter.
+              </figcaption>
+            </figure>
+
+            <figure class="terminal-figure">
+              <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-title">evtest — Dongle Timestamps</span>
+                <span class="terminal-zoom-hint">Click to zoom</span>
+              </div>
+              <button class="terminal-img-btn" type="button" aria-label="Enlarge dongle evtest screenshot">
+                <img src="Screenshot_from_2025-12-26_17-30-55.png" alt="evtest output showing SYN_REPORT intervals of ~13.97 ms on dongle">
+              </button>
+              <figcaption class="terminal-caption">
+                <code>evtest</code> confirms ~13.97 ms between consecutive <code>SYN_REPORT</code> frames (<code>.178704</code> &rarr; <code>.192676</code>).
+              </figcaption>
+            </figure>
+          </div>
+
+          <h3>Wired Measurement Evidence (200 Hz)</h3>
+          <div class="figure-grid">
+            <figure class="terminal-figure">
+              <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-title">gamepadla 1.3.1.4 — Wired</span>
+                <span class="terminal-zoom-hint">Click to zoom</span>
+              </div>
+              <button class="terminal-img-btn" type="button" aria-label="Enlarge wired polling rate screenshot">
+                <img src="Screenshot_from_2025-12-26_17-25-07.png" alt="gamepadla polling rate output showing Average 199.96 Hz and 5.00 ms interval">
+              </button>
+              <figcaption class="terminal-caption">
+                Wired USB polling: <strong>199.96 Hz</strong> average, 5.00 ms interval, 0.03 ms jitter.
+              </figcaption>
+            </figure>
+
+            <figure class="terminal-figure">
+              <div class="terminal-chrome">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-title">evtest — Wired Timestamps</span>
+                <span class="terminal-zoom-hint">Click to zoom</span>
+              </div>
+              <button class="terminal-img-btn" type="button" aria-label="Enlarge wired evtest screenshot">
+                <img src="Screenshot_from_2025-12-26_17-30-13.png" alt="evtest output showing SYN_REPORT intervals of ~4.97 ms wired">
+              </button>
+              <figcaption class="terminal-caption">
+                <code>evtest</code> confirms ~4.97 ms between consecutive <code>SYN_REPORT</code> frames (<code>.785870</code> &rarr; <code>.790838</code>).
+              </figcaption>
+            </figure>
+          </div>
+
+          <p>
+            Taken together, the consistency of these behaviors across two distributions and two kernel versions points to firmware-level design rather than host-side quirks; the underlying engineering rationale remains an open question.
+          </p>
+
+          <div class="callout">
+            <div class="callout-title">Side Note on Official Documentation</div>
+            <p>
+              The official manual hosted on Beitong’s website is split into <code>KP70-1</code> and <code>KP70-2</code> files of nearly 160 MB each, yet contains only a poster and a single page — an unusual packaging choice.
+            </p>
+          </div>
+        </section>
+
+        <!-- Section 5: Conclusion -->
+        <section id="conclusion" class="article-section">
+          <div class="section-kicker">Section 05</div>
+          <h2>Conclusion</h2>
+
+          <p>
+            In summary: the Beitong Kunpeng 70 exists in <strong>“A”</strong> (NearLink, up to 2000 Hz) and <strong>“B”</strong> (proprietary 2.4 GHz, 1000 Hz) variants, and the only public latency data (gamepadla, firmware 1.1.9) describes the “A” variant, leaving “B”-variant latency undocumented. Under Linux, the “B” variant’s dongle enumerates as a Nintendo Switch Pro Controller via <code>hid-nintendo</code>, with plug-and-play gyro and everything functional except rumble — at an unusual <strong>~71 Hz wireless</strong> and <strong>200 Hz wired</strong> polling rate.
+          </p>
+
+          <div class="cta-card">
+            <div>
+              <h3>Own the KP70-A Variant?</h3>
+              <p>
+                Reproductions of these Linux HID and polling-rate tests on the “A” variant — as well as corrections or additional findings — are very welcome and will be added to this write-up.
+              </p>
+            </div>
+            <a class="btn-primary" href="https://github.com/MarkGhanz/markghanz.github.io/issues" target="_blank" rel="noopener noreferrer">
+              Share Findings on GitHub
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>MarkGhanz &middot; Beitong Kunpeng 70 (BTP-KP70B) Linux Analysis</span>
+      <div class="footer-links">
+        <a href="#top">Back to top</a>
+        <a href="https://github.com/MarkGhanz/markghanz.github.io" target="_blank" rel="noopener noreferrer">GitHub Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lightbox-title">Terminal Capture</span>
+        <button id="lightbox-close" class="lightbox-close" type="button">Close (Esc)</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
